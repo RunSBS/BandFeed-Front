@@ -3,6 +3,8 @@ import { LoginPage } from '@/features/auth'
 import Layout from '@/components/Layout'
 import PrivateRoute from '@/components/PrivateRoute'
 import FeedPage from '@/features/feed/FeedPage'
+import PostDetailPage from '@/features/feed/PostDetailPage'
+import PostWritePage from '@/features/feed/PostWritePage'
 import BandListPage from '@/features/band/BandListPage'
 import BandDetailPage from '@/features/band/BandDetailPage'
 import NotificationsPage from '@/features/band/NotificationsPage'
@@ -27,8 +29,10 @@ export default function App() {
           }
         >
           <Route index element={<FeedPage />} />
+          <Route path="posts/:postId" element={<PostDetailPage />} />
           <Route path="bands" element={<BandListPage />} />
           <Route path="bands/:bandId" element={<BandDetailPage />} />
+          <Route path="bands/:bandId/write" element={<PostWritePage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="chat" element={<ChatListPage />} />
           <Route path="chat/:roomId" element={<ChatRoomPage />} />
