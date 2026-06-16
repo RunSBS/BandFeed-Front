@@ -14,6 +14,19 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
+// CommonResponse<T> 자동 언래핑: response.data.data → response.data
+apiClient.interceptors.response.use((response) => {
+  if (
+    response.data &&
+    typeof response.data === 'object' &&
+    'status' in response.data &&
+    'data' in response.data
+  ) {
+    response.data = response.data.data
+  }
+  return response
+})
+
 // 401 응답 시 로그인 페이지로 이동
 apiClient.interceptors.response.use(
   (response) => response,

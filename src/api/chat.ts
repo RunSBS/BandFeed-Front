@@ -30,8 +30,11 @@ export const chatApi = {
       .then(r => r.data),
 
   readMessage: (chatRoomId: string, lastReadMessageId: string) =>
-    client.patch('/api/chat-messages/read', { chatRoomId, lastReadMessageId }),
+    client.patch(`/api/chat-rooms/${chatRoomId}/read-status`, { lastReadMessageId }),
 
   getUnreadCount: () =>
     client.get<{ count: number }>('/api/chat-messages/unread-count').then(r => r.data),
+
+  createOrGetRoom: (targetUserId: string) =>
+    client.post<ChatRoom>('/api/chat-rooms', { targetUserId }).then(r => r.data),
 }

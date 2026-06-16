@@ -21,14 +21,14 @@ export const bandApi = {
     apiClient.delete(`/api/bands/${bandId}/members/${targetUserId}`),
 
   getMyBands: () =>
-    apiClient.get<Band[]>('/api/bands/my').then(r => r.data),
+    apiClient.get<Band[]>('/api/bands', { params: { mine: true } }).then(r => r.data),
 
   getMyInvitations: () =>
-    apiClient.get<BandMember[]>('/api/bands/invitations/me'),
+    apiClient.get<BandMember[]>('/api/bands/invitations'),
 
   acceptInvitation: (bandId: string) =>
-    apiClient.post<BandMember>(`/api/bands/${bandId}/members/accept`),
+    apiClient.patch<BandMember>(`/api/bands/${bandId}/members/me`, { status: 'ACTIVE' }),
 
   declineInvitation: (bandId: string) =>
-    apiClient.delete(`/api/bands/${bandId}/members/decline`),
+    apiClient.delete(`/api/bands/${bandId}/members/me`),
 }

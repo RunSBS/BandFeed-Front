@@ -41,7 +41,10 @@ export interface WikiPostPage {
 
 export const wikiApi = {
   searchSongs: (keyword: string) =>
-    client.get<Song[]>('/api/songs/search', { params: { keyword } }).then(r => r.data),
+    client.get<Song[]>('/api/songs', { params: { keyword } }).then(r => r.data),
+
+  getPopularSongs: (limit = 10) =>
+    client.get<Song[]>('/api/songs', { params: { sort: 'popular', limit } }).then(r => r.data),
 
   getSongById: (songId: string) =>
     client.get<Song>(`/api/songs/${songId}`).then(r => r.data),
