@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, Link } from 'react-router-dom'
 import { feedApi } from '@/api/feed'
 import { userApi } from '@/api/user'
 import { useAuth } from '@/hooks/useAuth'
@@ -136,10 +136,12 @@ export default function PostDetailPage() {
           <div className="space-y-2">
             <h1 className="text-xl font-semibold">{post.title}</h1>
             <div className="flex items-center gap-2">
-              <Avatar className="w-6 h-6">
-                <AvatarFallback className="text-[10px]">{authorNickname[0]}</AvatarFallback>
-              </Avatar>
-              <span className="text-sm text-muted-foreground">{authorNickname}</span>
+              <Link to={`/users/${post.authorId}`} className="flex items-center gap-2 hover:underline">
+                <Avatar className="w-6 h-6">
+                  <AvatarFallback className="text-[10px]">{authorNickname[0]}</AvatarFallback>
+                </Avatar>
+                <span className="text-sm text-muted-foreground">{authorNickname}</span>
+              </Link>
               <span className="text-xs text-muted-foreground">·</span>
               <span className="text-xs text-muted-foreground">
                 {new Date(post.createdAt).toLocaleDateString('ko-KR')}
@@ -179,7 +181,7 @@ export default function PostDetailPage() {
                       </Avatar>
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium">{nickname}</span>
+                          <Link to={`/users/${comment.authorId}`} className="text-xs font-medium hover:underline">{nickname}</Link>
                           <span className="text-xs text-muted-foreground">
                             {new Date(comment.createdAt).toLocaleDateString('ko-KR')}
                           </span>
