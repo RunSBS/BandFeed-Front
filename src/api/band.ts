@@ -20,6 +20,9 @@ export const bandApi = {
   removeMember: (bandId: string, targetUserId: string) =>
     apiClient.delete(`/api/bands/${bandId}/members/${targetUserId}`),
 
+  getMyBands: () =>
+    apiClient.get<Band[]>('/api/bands/my').then(r => r.data),
+
   getMyInvitations: () =>
     apiClient.get<BandMember[]>('/api/bands/invitations/me'),
 

@@ -22,6 +22,11 @@ export interface WikiPost {
   id: string
   songId: string
   authorId: string
+  authorNickname: string
+  authorProfileImageUrl: string | null
+  bandId: string | null
+  bandName: string | null
+  bandImageUrl: string | null
   title: string
   content: string
   createdAt: string
@@ -58,8 +63,8 @@ export const wikiApi = {
   getPostById: (postId: string) =>
     client.get<WikiPost>(`/api/wiki-posts/${postId}`).then(r => r.data),
 
-  createPost: (songId: string, title: string, content: string) =>
-    client.post<WikiPost>('/api/wiki-posts', { songId, title, content }).then(r => r.data),
+  createPost: (songId: string, bandId: string | null, bandName: string | null, bandImageUrl: string | null, title: string, content: string) =>
+    client.post<WikiPost>('/api/wiki-posts', { songId, bandId, bandName, bandImageUrl, title, content }).then(r => r.data),
 
   updatePost: (postId: string, title: string, content: string) =>
     client.patch<WikiPost>(`/api/wiki-posts/${postId}`, { title, content }).then(r => r.data),
