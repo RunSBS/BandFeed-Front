@@ -11,6 +11,7 @@ export default function ChatRoomPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -32,7 +33,8 @@ export default function ChatRoomPage() {
   }, [messages])
 
   const handleSend = async () => {
-    if (!roomId || !input.trim()) return
+    if (!roomId || !input.trim() || sending) return
+    setSending(true)
     try {
       const msg = await chatApi.sendMessage(roomId, input.trim())
       setMessages(prev => [...prev, msg])
@@ -42,6 +44,8 @@ export default function ChatRoomPage() {
       setInput('')
     } catch {
       alert('메시지 전송에 실패했습니다.')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -75,9 +79,10 @@ export default function ChatRoomPage() {
           placeholder="메시지를 입력하세요"
           value={input}
           onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && handleSend()}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSend() }}
+          disabled={sending}
         />
-        <Button onClick={handleSend}>전송</Button>
+        <Button onClick={handleSend} disabled={sending}>전송</Button>
       </div>
     </div>
   )
