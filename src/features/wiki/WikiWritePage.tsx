@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { wikiApi } from '@/api/wiki'
+import { bandApi } from '@/api/band'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { InstrumentSelectModal } from './WikiSongPage'
+import type { Band } from '@/types'
 
 export default function WikiWritePage() {
   const { songId } = useParams<{ songId: string }>()
@@ -15,6 +17,18 @@ export default function WikiWritePage() {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  const [myBands, setMyBands] = useState<Band[]>([])
+  const [selectedBand, setSelectedBand] = useState<Band | null>(null)
+
+  useEffect(() => {
+    bandApi.getMyBands()
+      .then(bands => {
+        setMyBands(bands)
+        if (bands.length === 1) setSelectedBand(bands[0])
+      })
+      .catch(() => {})
+  }, [])
 
   const handleSubmit = async () => {
     if (!songId) return
@@ -28,7 +42,14 @@ export default function WikiWritePage() {
     }
     setSubmitting(true)
     try {
-      const post = await wikiApi.createPost(songId, title.trim(), content.trim())
+      const post = await wikiApi.createPost(
+        songId,
+        selectedBand?.id ?? null,
+        selectedBand?.name ?? null,
+        null,
+        title.trim(),
+        content.trim()
+      )
       await Promise.all(instruments.map(inst => wikiApi.addInstrumentConfig(post.id, inst)))
       navigate(`/wiki/${songId}/posts/${post.id}`)
     } catch {
@@ -45,6 +66,31 @@ export default function WikiWritePage() {
         <h1 className="text-lg font-semibold">글 작성</h1>
         <div className="w-16" />
       </div>
+
+      {/* 소속 밴드 선택 */}
+      {myBands.length > 0 && (
+        <section className="space-y-2">
+          <span className="text-sm font-medium">소속 밴드</span>
+          <div className="flex flex-wrap gap-2">
+            {myBands.map(band => (
+              <button
+                key={band.id}
+                onClick={() => setSelectedBand(prev => prev?.id === band.id ? null : band)}
+                className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                  selectedBand?.id === band.id
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'border-border hover:bg-muted'
+                }`}
+              >
+                {band.name}
+              </button>
+            ))}
+          </div>
+          {!selectedBand && (
+            <p className="text-xs text-muted-foreground">밴드를 선택하지 않으면 개인 글로 작성됩니다.</p>
+          )}
+        </section>
+      )}
 
       {/* 악기 구성 */}
       <section className="space-y-2">

@@ -4,6 +4,7 @@ import { wikiApi, type WikiPost, type InstrumentConfig } from '@/api/wiki'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 export default function WikiPostPage() {
   const { songId, postId } = useParams<{ songId: string; postId: string }>()
@@ -57,6 +58,7 @@ export default function WikiPostPage() {
   if (!post) return <p className="text-muted-foreground">게시글을 찾을 수 없습니다.</p>
 
   const isAuthor = post.authorId === userId
+  const nickname = post.authorNickname || '알 수 없음'
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -85,11 +87,28 @@ export default function WikiPostPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="space-y-1">
+          <div className="space-y-2">
             <h1 className="text-xl font-semibold">{post.title}</h1>
-            <p className="text-xs text-muted-foreground">
-              {new Date(post.createdAt).toLocaleDateString()}
-            </p>
+
+            {/* 작성자 정보 */}
+            <div className="flex items-center gap-2">
+              <Avatar className="w-6 h-6">
+                <AvatarFallback className="text-[10px]">{nickname[0]}</AvatarFallback>
+              </Avatar>
+              <span className="text-sm font-medium">{nickname}</span>
+              {post.bandName && (
+                <>
+                  <span className="text-xs text-muted-foreground">·</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    {post.bandName}
+                  </span>
+                </>
+              )}
+              <span className="text-xs text-muted-foreground">·</span>
+              <span className="text-xs text-muted-foreground">
+                {new Date(post.createdAt).toLocaleDateString('ko-KR')}
+              </span>
+            </div>
           </div>
 
           {instruments.length > 0 && (

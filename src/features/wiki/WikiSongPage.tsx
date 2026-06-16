@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { wikiApi, type Song, type WikiPost } from '@/api/wiki'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
@@ -183,11 +184,28 @@ export default function WikiSongPage() {
                 className="cursor-pointer hover:bg-muted/50 transition-colors"
                 onClick={() => navigate(`/wiki/${songId}/posts/${post.id}`)}
               >
-                <CardContent className="py-4">
+                <CardContent className="py-4 space-y-2">
                   <p className="text-sm font-medium">{post.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(post.createdAt).toLocaleDateString()}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <Avatar className="w-5 h-5">
+                      <AvatarFallback className="text-[9px]">
+                        {(post.authorNickname || '?')[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-xs text-muted-foreground">{post.authorNickname}</span>
+                    {post.bandName && (
+                      <>
+                        <span className="text-xs text-muted-foreground">·</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                          {post.bandName}
+                        </span>
+                      </>
+                    )}
+                    <span className="text-xs text-muted-foreground">·</span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(post.createdAt).toLocaleDateString('ko-KR')}
+                    </span>
+                  </div>
                 </CardContent>
               </Card>
             ))}
