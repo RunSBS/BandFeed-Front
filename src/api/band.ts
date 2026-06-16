@@ -1,12 +1,12 @@
 import apiClient from './client'
-import type { Band, BandMember, CreateBandRequest, Page } from '@/types'
+import type { Band, BandMember, CreateBandRequest } from '@/types'
 
 export const bandApi = {
   create: (data: CreateBandRequest) =>
     apiClient.post<Band>('/api/bands', data),
 
   getAll: (page = 0, size = 20) =>
-    apiClient.get<Page<Band>>('/api/bands', { params: { page, size } }),
+    apiClient.get<Band[]>('/api/bands', { params: { page, size } }),
 
   getById: (bandId: string) =>
     apiClient.get<Band>(`/api/bands/${bandId}`),

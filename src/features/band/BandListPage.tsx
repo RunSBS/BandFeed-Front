@@ -25,7 +25,7 @@ export default function BandListPage() {
 
   useEffect(() => {
     bandApi.getAll()
-      .then((res) => setBands(res.data.content))
+      .then((res) => setBands(res.data))
       .finally(() => setLoading(false))
   }, [])
 
