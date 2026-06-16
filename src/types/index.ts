@@ -1,9 +1,3 @@
-// 백엔드 공통 응답 래퍼 — 실제 응답 구조에 맞게 수정 필요
-export interface ApiResponse<T> {
-  data: T
-  message?: string
-}
-
 // ── Auth ──────────────────────────────────
 export interface LoginRequest {
   email: string
@@ -12,27 +6,71 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   accessToken: string
+  refreshToken: string
 }
 
+export interface SignupRequest {
+  email: string
+  password: string
+  nickname: string
+}
+
+// ── User ──────────────────────────────────
 export interface User {
-  id: number
+  id: string
   email: string
   nickname: string
+  profileImageUrl: string | null
+  introduction: string | null
+  role: string
+  createdAt: string
 }
 
 // ── Band ──────────────────────────────────
 export interface Band {
-  id: number
+  id: string
   name: string
   description: string
-  leaderNickname: string
+  leaderId: string
+  createdAt: string
+}
+
+export interface BandMember {
+  userId: string
+  bandId: string
+  role: string
+  status: string
+  joinedAt: string
+}
+
+export interface CreateBandRequest {
+  name: string
+  description: string
 }
 
 // ── Feed ──────────────────────────────────
-export interface FeedPost {
-  id: number
+export interface TimelinePost {
+  id: string
+  bandId: string
+  authorId: string
+  title: string
   content: string
-  authorNickname: string
-  bandName: string
   createdAt: string
+}
+
+export interface Comment {
+  id: string
+  postId: string
+  authorId: string
+  content: string
+  createdAt: string
+}
+
+// ── Page (Spring Page 응답) ────────────────
+export interface Page<T> {
+  content: T[]
+  totalPages: number
+  totalElements: number
+  number: number
+  size: number
 }
