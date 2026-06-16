@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, Link } from 'react-router-dom'
 import { wikiApi, type WikiPost, type InstrumentConfig } from '@/api/wiki'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
@@ -92,10 +92,12 @@ export default function WikiPostPage() {
 
             {/* 작성자 정보 */}
             <div className="flex items-center gap-2">
-              <Avatar className="w-6 h-6">
-                <AvatarFallback className="text-[10px]">{nickname[0]}</AvatarFallback>
-              </Avatar>
-              <span className="text-sm font-medium">{nickname}</span>
+              <Link to={`/users/${post.authorId}`} className="flex items-center gap-2 hover:underline">
+                <Avatar className="w-6 h-6">
+                  <AvatarFallback className="text-[10px]">{nickname[0]}</AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium">{nickname}</span>
+              </Link>
               {post.bandName && (
                 <>
                   <span className="text-xs text-muted-foreground">·</span>

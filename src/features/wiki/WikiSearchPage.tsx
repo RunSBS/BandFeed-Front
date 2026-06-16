@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { wikiApi, type Song } from '@/api/wiki'
 import { Input } from '@/components/ui/input'
@@ -11,12 +11,46 @@ function msToMinSec(ms: number) {
   return `${m}:${s}`
 }
 
+function SongCard({ song, onClick }: { song: Song; onClick: () => void }) {
+  return (
+    <Card
+      className="cursor-pointer hover:bg-muted/50 transition-colors"
+      onClick={onClick}
+    >
+      <CardContent className="flex items-center gap-4 py-3">
+        {song.albumImageUrl && (
+          <img
+            src={song.albumImageUrl}
+            alt={song.albumName}
+            className="w-12 h-12 rounded object-cover shrink-0"
+          />
+        )}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate">{song.title}</p>
+          <p className="text-xs text-muted-foreground truncate">{song.artist} · {song.albumName}</p>
+        </div>
+        <span className="text-xs text-muted-foreground shrink-0">{msToMinSec(song.durationMs)}</span>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function WikiSearchPage() {
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState('')
   const [results, setResults] = useState<Song[]>([])
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
+
+  const [popularSongs, setPopularSongs] = useState<Song[]>([])
+  const [popularLoading, setPopularLoading] = useState(true)
+
+  useEffect(() => {
+    wikiApi.getPopularSongs(10)
+      .then(setPopularSongs)
+      .catch(() => {})
+      .finally(() => setPopularLoading(false))
+  }, [])
 
   const handleSearch = async () => {
     if (!keyword.trim()) return
@@ -51,34 +85,36 @@ export default function WikiSearchPage() {
         </Button>
       </div>
 
-      {searched && results.length === 0 && (
-        <p className="text-muted-foreground text-sm">검색 결과가 없습니다.</p>
+      {/* 검색 결과 */}
+      {searched && (
+        <div className="space-y-2">
+          {results.length === 0 ? (
+            <p className="text-muted-foreground text-sm">검색 결과가 없습니다.</p>
+          ) : (
+            results.map(song => (
+              <SongCard key={song.id} song={song} onClick={() => navigate(`/wiki/${song.id}`)} />
+            ))
+          )}
+        </div>
       )}
 
-      <div className="space-y-2">
-        {results.map(song => (
-          <Card
-            key={song.id}
-            className="cursor-pointer hover:bg-muted/50 transition-colors"
-            onClick={() => navigate(`/wiki/${song.id}`)}
-          >
-            <CardContent className="flex items-center gap-4 py-3">
-              {song.albumImageUrl && (
-                <img
-                  src={song.albumImageUrl}
-                  alt={song.albumName}
-                  className="w-12 h-12 rounded object-cover shrink-0"
-                />
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{song.title}</p>
-                <p className="text-xs text-muted-foreground truncate">{song.artist} · {song.albumName}</p>
-              </div>
-              <span className="text-xs text-muted-foreground shrink-0">{msToMinSec(song.durationMs)}</span>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* 인기곡 (검색 전에만 표시) */}
+      {!searched && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">인기곡</h2>
+          {popularLoading && (
+            <p className="text-sm text-muted-foreground">불러오는 중...</p>
+          )}
+          {!popularLoading && popularSongs.length === 0 && (
+            <p className="text-sm text-muted-foreground">아직 등록된 곡이 없습니다.</p>
+          )}
+          <div className="space-y-2">
+            {popularSongs.map(song => (
+              <SongCard key={song.id} song={song} onClick={() => navigate(`/wiki/${song.id}`)} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
