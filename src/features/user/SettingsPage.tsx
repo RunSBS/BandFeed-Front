@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { userApi, type UpdateProfileRequest, type ChangePasswordRequest } from '@/api/user'
 import { logout } from '@/hooks/useAuth'
 import type { User } from '@/types'
@@ -16,7 +15,6 @@ import {
 } from '@/components/ui/dialog'
 
 export default function SettingsPage() {
-  const navigate = useNavigate()
 
   const [user, setUser] = useState<User | null>(null)
 
